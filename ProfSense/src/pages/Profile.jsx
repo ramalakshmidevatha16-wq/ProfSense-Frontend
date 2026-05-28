@@ -12,7 +12,7 @@ const Profile = () => {
     // Fetch profile from backend once when component mounts
     useEffect(() => {
         if (user && user.id) {
-            fetch(`http://localhost/Profsense/api/profile.php?userId=${user.id}`)
+            fetch(`http://localhost/Profsense-backend/api/profile.php?userId=${user.id}`)
                 .then((res) => res.json())
                 .then((data) => {
                     if (data.success) {
@@ -49,7 +49,7 @@ const Profile = () => {
         }
 
         try {
-            const res = await fetch("http://localhost/Profsense/api/profile.php", {
+            const res = await fetch("http://localhost/Profsense-backend/api/profile.php", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload),
@@ -60,7 +60,7 @@ const Profile = () => {
                 setEditing(false);
                 setNewPassword("");
                 // Re-fetch the updated profile to update the UI
-                fetch(`http://localhost/Profsense/api/profile.php?userId=${user.id}`)
+                fetch(`http://localhost/Profsense-backend/api/profile.php?userId=${user.id}`)
                     .then((res) => res.json())
                     .then((data) => {
                         if (data.success) {
@@ -107,7 +107,9 @@ const Profile = () => {
                         {/* Email (read-only) */}
                         <div>
                             <label className="block text-gray-600 text-sm font-medium">Designation</label>
-                            <p className="mt-1 p-2 border border-gray-300 rounded bg-gray-50">{profile.email}</p>
+                            <p className="mt-1 p-2 border border-gray-300 rounded bg-gray-50">
+                               {user && user.emp_id.toLowerCase() === "admin" ? "Admin" : profile.designation}
+                            </p>
                         </div>
                         {/* Name (editable) */}
                         <div>
@@ -116,12 +118,14 @@ const Profile = () => {
                                 <input
                                     type="text"
                                     name="name"
-                                    value={editedProfile.name}
+                                    value={user && user.emp_id.toLowerCase() === "admin" ? "Admin" : editedProfile.name}
                                     onChange={(e) => setEditedProfile({ ...editedProfile, name: e.target.value })}
                                     className="mt-1 block w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring focus:border-blue-300"
                                 />
                             ) : (
-                                <p className="mt-1 p-2 border border-gray-300 rounded bg-gray-50">{profile.name}</p>
+                                <p className="mt-1 p-2 border border-gray-300 rounded bg-gray-50">
+                                    {user && user.emp_id.toLowerCase() === "admin" ? "Admin" : profile.name}
+                                </p>
                             )}
                         </div>
                         {/* Department (editable) */}

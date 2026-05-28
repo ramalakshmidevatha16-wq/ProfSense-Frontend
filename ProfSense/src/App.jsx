@@ -1,51 +1,101 @@
-import React, { useEffect } from "react";
-import { BrowserRouter as Router, Routes, Route, useNavigate } from "react-router-dom";
-import PrivateRoute from "./components/PrivateRoute";
-import Navbar from "./components/Navbar";
+import React from "react";
+
+import {
+    BrowserRouter,
+    Routes,
+    Route
+} from "react-router-dom";
+
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
-import Signup from "./pages/Signup";
 import Dashboard from "./pages/Dashboard";
-import UpdateStatus from "./pages/UpdateStatus";
-import AdminPanel from "./pages/AdminPanel";
-import Profile from "./pages/Profile";
-import { getStoredUser } from "./helpers/storage";
-
-const AppRoutes = () => {
-    const navigate = useNavigate();
-
-    useEffect(() => {
-        const handlePopState = () => {
-            // If the user is not authenticated, redirect to login page.
-            if (!getStoredUser()) {
-                navigate("/login", { replace: true });
-            }
-        };
-        window.addEventListener("popstate", handlePopState);
-        return () => {
-            window.removeEventListener("popstate", handlePopState);
-        };
-    }, [navigate]);
-
-    return (
-        <Routes>
-            <Route path="/" element={<Landing />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<PrivateRoute><Signup /></PrivateRoute>} />
-            <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
-            <Route path="/update-status" element={<PrivateRoute><UpdateStatus /></PrivateRoute>} />
-            <Route path="/admin" element={<PrivateRoute><AdminPanel /></PrivateRoute>} />
-            <Route path="/profile" element={<PrivateRoute><Profile /></PrivateRoute>} />
-        </Routes>
-    );
-};
+import UploadTimetable from "./pages/UploadTimetable";
 
 function App() {
+
     return (
-        <Router>
-            <Navbar />
-            <AppRoutes />
-        </Router>
+
+        <BrowserRouter>
+
+            <Routes>
+
+                {/* =========================================
+                LANDING PAGE
+                ========================================= */}
+
+                <Route
+                    path="/"
+                    element={<Landing />}
+                />
+
+
+                {/* =========================================
+                LOGIN PAGE
+                ========================================= */}
+
+                <Route
+                    path="/login"
+                    element={<Login />}
+                />
+
+
+                {/* =========================================
+                FACULTY DASHBOARD
+                ========================================= */}
+
+                <Route
+                    path="/dashboard"
+                    element={<Dashboard />}
+                />
+
+
+                {/* =========================================
+                TIMETABLE PAGE
+                ========================================= */}
+
+                <Route
+                    path="/upload-timetable"
+                    element={<UploadTimetable />}
+                />
+
+
+                {/* =========================================
+                FALLBACK ROUTE
+                ========================================= */}
+
+                <Route
+                    path="*"
+                    element={
+
+                        <div
+                            className="
+                                min-h-screen
+                                flex
+                                items-center
+                                justify-center
+                                bg-gray-100
+                            "
+                        >
+
+                            <h1
+                                className="
+                                    text-4xl
+                                    font-bold
+                                    text-red-500
+                                "
+                            >
+                                404 Page Not Found
+                            </h1>
+
+                        </div>
+
+                    }
+                />
+
+            </Routes>
+
+        </BrowserRouter>
+
     );
 }
 
