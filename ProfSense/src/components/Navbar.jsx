@@ -1,6 +1,6 @@
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { getStoredUser } from "../helpers/storage";
-import { useState } from "react";
+import { useState,useEffect } from "react";
 
 const Navbar = () => {
     const navigate = useNavigate();
@@ -8,7 +8,32 @@ const Navbar = () => {
     const user = getStoredUser();
 
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+const [notificationCount, setNotificationCount] = useState(0);
+useEffect(() => {
 
+    fetch(
+        `http://localhost/Profsense-backend/api/get_notifications.php?user_id=${user.id}`
+    )
+        .then((res) => res.json())
+        .then((data) => {
+
+            if (data.success) {
+
+                const unread =
+                    data.notifications.filter(
+                        (n) => Number(n.is_read) === 0
+                    );
+
+                setNotificationCount(
+                    unread.length
+                );
+
+            }
+
+        })
+        .catch(console.error);
+
+}, []);
     // Hide navbar
     if (
         !user ||
@@ -109,6 +134,7 @@ const Navbar = () => {
                     </Link>
 
                     {/* DESKTOP MENU */}
+                    
                     <div
                         className="
                             hidden
@@ -117,7 +143,15 @@ const Navbar = () => {
                             gap-2
                         "
                     >
+{user.emp_id?.toLowerCase() === "admin" && (
+    <>
+       
 
+        <Link to="/admin">
+            Admin Panel
+        </Link>
+    </>
+)}
                         <Link
                             to="/dashboard"
                             className={`
@@ -133,22 +167,12 @@ const Navbar = () => {
                             Dashboard
                         </Link>
 
-                        <Link
-                            to="/timetable"
-                            className={`
-                                px-4
-                                py-2
-                                rounded-xl
-                                font-medium
-                                transition-all
-                                duration-200
-                                ${navLinkStyle("/timetable")}
-                            `}
-                        >
-                            Timetable
-                        </Link>
+                        
+    
 
-                        {user.role !== "student" && (
+
+                      {user.role !== "student" &&
+ user.emp_id?.toLowerCase() !== "admin" && (
                             <Link
                                 to="/update-status"
                                 className={`
@@ -164,6 +188,86 @@ const Navbar = () => {
                                 Update Status
                             </Link>
                         )}
+                        {user.role === "student" && (
+    <Link
+        to="/my-appointments"
+        className={`
+            px-4
+            py-2
+            rounded-xl
+            font-medium
+            transition-all
+            duration-200
+            ${navLinkStyle("/my-appointments")}
+        `}
+    >
+        My Appointments
+    </Link>
+)}
+
+{user.role === "faculty" && (
+    <Link
+        to="/faculty-appointments"
+        className={`
+            px-4
+            py-2
+            rounded-xl
+            font-medium
+            transition-all
+            duration-200
+            ${navLinkStyle("/faculty-appointments")}
+        `}
+    >
+        Appointments
+    </Link>
+)}
+        <Link
+    to="/notifications"
+    className="
+        relative
+        px-4
+        py-2
+        rounded-xl
+        font-medium
+        text-white
+    "
+>
+    🔔
+
+    {notificationCount > 0 && (
+        <span
+            className="
+                absolute
+                -top-2
+                -right-2
+                bg-red-500
+                text-white
+                text-xs
+                rounded-full
+                w-5
+                h-5
+                flex
+                items-center
+                justify-center
+            "
+        >
+            {notificationCount}
+        </span>
+    )}
+</Link>             <Link
+    to="/profile"
+    className={`
+        px-4
+        py-2
+        rounded-xl
+        font-medium
+        transition-all
+        duration-200
+        ${navLinkStyle("/profile")}
+    `}
+>
+    Profile
+</Link> 
 
                         {user.emp_id.toLowerCase() === "admin" && (
                             <>
@@ -234,7 +338,10 @@ const Navbar = () => {
                             >
                                 {user.emp_id.toLowerCase() === "admin"
                                     ? "A"
-                                    : user.name.charAt(0)}
+                                    :user.name
+? user.name.charAt(0)
+: "U"
+                                    }
                             </div>
 
                             <div>
@@ -256,7 +363,7 @@ const Navbar = () => {
                                 >
                                     {user.emp_id.toLowerCase() === "admin"
                                         ? "Admin"
-                                        : user.name}
+                                        : (user.name || user.emp_id)}
                                 </p>
                             </div>
 
@@ -329,20 +436,22 @@ const Navbar = () => {
                             Dashboard
                         </Link>
 
-                        <Link
-                            to="/timetable"
-                            onClick={() => setMobileMenuOpen(false)}
-                            className="
-                                block
-                                bg-white/10
-                                px-4
-                                py-3
-                                rounded-xl
-                                text-white
-                            "
-                        >
-                            Timetable
-                        </Link>
+                        {user.role !== "student" && (
+    <Link
+        to="/timetable"
+        onClick={() => setMobileMenuOpen(false)}
+        className="
+            block
+            bg-white/10
+            px-4
+            py-3
+            rounded-xl
+            text-white
+        "
+    >
+        Timetable
+    </Link>
+)}
 
                         {user.role !== "student" && (
                             <Link
@@ -360,6 +469,53 @@ const Navbar = () => {
                                 Update Status
                             </Link>
                         )}
+                {user.role === "student" && (
+    <Link
+        to="/my-appointments"
+        onClick={() => setMobileMenuOpen(false)}
+        className="
+            block
+            bg-white/10
+            px-4
+            py-3
+            rounded-xl
+            text-white
+        "
+    >
+        My Appointments
+    </Link>
+)}
+
+{user.role === "faculty" && (
+    <Link
+        to="/faculty-appointments"
+        onClick={() => setMobileMenuOpen(false)}
+        className="
+            block
+            bg-white/10
+            px-4
+            py-3
+            rounded-xl
+            text-white
+        "
+    >
+        Appointments
+    </Link>
+)}       
+<Link
+    to="/profile"
+    onClick={() => setMobileMenuOpen(false)}
+    className="
+        block
+        bg-white/10
+        px-4
+        py-3
+        rounded-xl
+        text-white
+    "
+>
+    Profile
+</Link>
 
                         {user.emp_id.toLowerCase() === "admin" && (
                             <>

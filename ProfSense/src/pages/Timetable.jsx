@@ -1,208 +1,190 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 
 const Timetable = () => {
-    const [data, setData] = useState([]);
-    const [selectedDay, setSelectedDay] = useState("Wednesday");
-    const [selectedSection, setSelectedSection] = useState("4A");
-    const [loading, setLoading] = useState(true);
+
+    const [timetable, setTimetable] = useState([]);
+
+    const [selectedDay, setSelectedDay] = useState("Mon");
+
+    const user =
+        JSON.parse(localStorage.getItem("user"))
+        ||
+        JSON.parse(sessionStorage.getItem("user"));
+
+    if (!user) {
+        return (
+            <div className="p-10">
+                Please login again
+            </div>
+        );
+    }
 
     useEffect(() => {
-        fetch("http://localhost/Profsense-backend/api/get_timetable.php")
+
+        fetch(
+            `http://localhost/Profsense-backend/api/get_timetable.php?userId=${user.id}`
+        )
             .then((res) => res.json())
-            .then((res) => {
-                if (res.success) {
-                    setData(res.timetable);
+            .then((data) => {
+
+                if (data.success) {
+console.log("USER =", user);
+console.log("TIMETABLE =", data);
+                    setTimetable(
+                        data.timetable
+                    );
+
                 }
-                setLoading(false);
+
             })
-            .catch((err) => {
-                console.error(err);
-                setLoading(false);
-            });
+            .catch(console.error);
+
     }, []);
 
-    const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-    const sections = ["2A", "2B", "3A", "3B", "4A", "4B"];
-
-    const timeSlots = [
-        { start: "09:30:00", end: "10:20:00" },
-        { start: "10:20:00", end: "11:10:00" },
-        { start: "11:10:00", end: "12:00:00" },
-        { start: "12:00:00", end: "12:50:00" },
-        { start: "13:50:00", end: "14:40:00" },
-        { start: "14:40:00", end: "15:30:00" },
-        { start: "15:30:00", end: "16:20:00" },
-    ];
-
-    const filteredData = useMemo(() => {
-        return data.filter(
-            (item) =>
-                item.day === selectedDay &&
-                item.section === selectedSection
+   const filteredTimetable =
+    timetable
+        .filter(
+            (row) => row.day === selectedDay
+        )
+        .sort(
+            (a, b) =>
+                a.start_time.localeCompare(
+                    b.start_time
+                )
         );
-    }, [data, selectedDay, selectedSection]);
 
-    const getEntry = (slot) => {
-        return filteredData.find((d) => d.start_time === slot.start);
-    };
-
+console.table(filteredTimetable);
     return (
-        <div className="min-h-screen bg-[#fff7f0] pt-32 px-6 pb-10">
 
-            {/* TOP CARD */}
-            <div className="bg-[#ffe8d6] rounded-3xl p-6 shadow-md mb-8 border border-orange-100">
+        <div className="min-h-screen bg-[#fffaf5] pt-32 px-6">
 
-                <h1 className="text-3xl font-bold text-gray-900 mb-2">
-                    📅 Class Timetable
+            <div className="max-w-7xl mx-auto">
+
+                <h1 className="text-3xl font-bold mb-6">
+                    My Timetable
                 </h1>
 
-                <p className="text-gray-600 mb-6">
-                    Manage daily class schedules neatly
-                </p>
+                <div className="flex flex-wrap gap-4 mb-6">
 
-                {/* FILTERS */}
-                <div className="flex flex-wrap gap-6">
+                    <select
+                        value={selectedDay}
+                        onChange={(e) =>
+                            setSelectedDay(
+                                e.target.value
+                            )
+                        }
+                        className="
+                            border
+                            rounded-xl
+                            px-4
+                            py-3
+                            bg-white
+                        "
+                    >
+                        <option value="Mon">Monday</option>
+                        <option value="Tue">Tuesday</option>
+                        <option value="Wed">Wednesday</option>
+                        <option value="Thu">Thursday</option>
+                        <option value="Fri">Friday</option>
+                        <option value="Sat">Saturday</option>
+                    </select>
 
-                    {/* SECTION */}
-                    <div>
-                        <label className="block text-sm font-medium text-gray-800 mb-2">
-                            Section
-                        </label>
+                    
 
-                        <select
-                            value={selectedSection}
-                            onChange={(e) => setSelectedSection(e.target.value)}
-                            className="bg-white border border-orange-200 rounded-xl px-4 py-3 min-w-[150px] shadow-sm outline-none focus:ring-2 focus:ring-orange-300"
-                        >
-                            {sections.map((s) => (
-                                <option key={s} value={s}>
-                                    {s}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-
-                    {/* DAY */}
-                    <div>
-                        <label className="block text-sm font-medium text-gray-800 mb-2">
-                            Day
-                        </label>
-
-                        <select
-                            value={selectedDay}
-                            onChange={(e) => setSelectedDay(e.target.value)}
-                            className="bg-white border border-orange-200 rounded-xl px-4 py-3 min-w-[180px] shadow-sm outline-none focus:ring-2 focus:ring-orange-300"
-                        >
-                            {days.map((d) => (
-                                <option key={d} value={d}>
-                                    {d}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
+                   
 
                 </div>
-            </div>
 
-            {/* TABLE CARD */}
-            <div className="bg-white rounded-3xl shadow-md border border-orange-100 overflow-hidden">
+                {filteredTimetable.length === 0 ? (
 
-                <div className="flex justify-between items-center px-6 py-5 bg-[#fff4ea] border-b border-orange-100">
-
-                    <div>
-                        <h2 className="text-2xl font-bold text-gray-800">
-                            {selectedSection} Timetable
-                        </h2>
-
-                        <p className="text-gray-500 mt-1">
-                            {selectedDay}
-                        </p>
+                    <div className="bg-white p-6 rounded-2xl shadow">
+                        No timetable found
                     </div>
 
-                    <div className="bg-orange-100 text-orange-700 px-4 py-2 rounded-xl font-semibold text-sm">
-                        Total Periods: {timeSlots.length}
-                    </div>
-                </div>
-
-                {loading ? (
-                    <div className="p-10 text-center">Loading timetable...</div>
                 ) : (
-                    <div className="overflow-x-auto">
+
+                    <div
+                        className="
+                            bg-white
+                            rounded-2xl
+                            shadow
+                            overflow-hidden
+                        "
+                    >
 
                         <table className="w-full">
 
-                            <thead className="bg-[#fff4ea]">
-
+                            <thead
+                                className="
+                                    bg-orange-500
+                                    text-white
+                                "
+                            >
                                 <tr>
 
-                                    <th className="text-left px-6 py-4 text-gray-700 font-semibold">
-                                        Time
-                                    </th>
-
-                                    <th className="text-left px-6 py-4 text-gray-700 font-semibold">
+                                    <th className="p-4 text-left">
                                         Subject
                                     </th>
 
-                                    <th className="text-left px-6 py-4 text-gray-700 font-semibold">
-                                        Faculty
+                                    <th className="p-4 text-left">
+                                        Time
                                     </th>
 
-                                </tr>
+        
+               
 
+                                    
+
+                                </tr>
                             </thead>
 
                             <tbody>
 
-                                {timeSlots.map((slot, index) => {
-                                    const entry = getEntry(slot);
+                                {filteredTimetable.map((row) => (
 
-                                    return (
-                                        <tr
-                                            key={index}
-                                            className="border-t border-orange-50 hover:bg-orange-50 transition"
-                                        >
+                                    <tr
+                                        key={row.id}
+                                        className="
+                                            border-b
+                                            hover:bg-orange-50
+                                        "
+                                    >
 
-                                            <td className="px-6 py-5">
-                                                <div className="font-semibold text-gray-800">
-                                                    {slot.start}
-                                                </div>
+                                        <td className="p-4">
+                                            {row.subject}
+                                        </td>
 
-                                                <div className="text-sm text-gray-400">
-                                                    {slot.end}
-                                                </div>
-                                            </td>
+                                        <td className="p-4">
+                                            {row.start_time}
+                                            {" - "}
+                                            {row.end_time}
+                                        </td>
 
-                                            <td className="px-6 py-5">
-                                                {entry ? (
-                                                    <span className="bg-orange-100 text-orange-700 px-4 py-2 rounded-full text-sm font-semibold">
-                                                        {entry.subject}
-                                                    </span>
-                                                ) : (
-                                                    <span className="bg-gray-100 text-gray-500 px-4 py-2 rounded-full text-sm">
-                                                        Free
-                                                    </span>
-                                                )}
-                                            </td>
+            
 
-                                            <td className="px-6 py-5 text-gray-700 font-medium">
-                                                {entry?.name || "—"}
-                                            </td>
 
-                                        </tr>
-                                    );
-                                })}
+     
+
+                                        
+
+                                    </tr>
+
+                                ))}
 
                             </tbody>
 
                         </table>
 
                     </div>
+
                 )}
 
             </div>
 
         </div>
+
     );
+
 };
 
 export default Timetable;

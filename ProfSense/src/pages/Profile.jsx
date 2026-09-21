@@ -20,7 +20,7 @@ const Profile = () => {
                         // Initialize editedProfile only if not in editing mode
                         if (!editing) {
                             setEditedProfile({
-                                name: data.user.name,
+                                name: data.user.name || "",
                                 department: data.user.department || "",
                             });
                         }
@@ -66,7 +66,7 @@ const Profile = () => {
                         if (data.success) {
                             setProfile(data.user);
                             setEditedProfile({
-                                name: data.user.name,
+                                name: data.user.name || "",
                                 department: data.user.department || "",
                             });
                         }
@@ -108,7 +108,9 @@ const Profile = () => {
                         <div>
                             <label className="block text-gray-600 text-sm font-medium">Designation</label>
                             <p className="mt-1 p-2 border border-gray-300 rounded bg-gray-50">
-                               {user && user.emp_id.toLowerCase() === "admin" ? "Admin" : profile.designation}
+                               {user && user.emp_id.toLowerCase() === "admin"
+    ? "Admin"
+    : (profile.designation || "Student")}
                             </p>
                         </div>
                         {/* Name (editable) */}
@@ -124,7 +126,9 @@ const Profile = () => {
                                 />
                             ) : (
                                 <p className="mt-1 p-2 border border-gray-300 rounded bg-gray-50">
-                                    {user && user.emp_id.toLowerCase() === "admin" ? "Admin" : profile.name}
+                                    {user && user.emp_id.toLowerCase() === "admin"
+    ? "Admin"
+    : (profile.name || profile.emp_id)}
                                 </p>
                             )}
                         </div>

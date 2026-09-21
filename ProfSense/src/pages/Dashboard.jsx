@@ -16,39 +16,85 @@ const Dashboard = () => {
         useState("All");
 
 
+
     /* =====================================================
     FETCH FACULTY
     ===================================================== */
+useEffect(() => {
 
-    useEffect(() => {
+    const user =
+        JSON.parse(localStorage.getItem("user"))
+        ||
+        JSON.parse(sessionStorage.getItem("user"));
+        console.log(currentUser);
 
-        const fetchFaculty = async () => {
+    if (!user) return;
 
-            try {
+    fetch(
+        `http://localhost/Profsense-backend/api/get_notifications.php?user_id=${user.id}`
+    )
+        .then((res) => res.json())
+        .then((data) => {
 
-                const res = await fetch(
-                    "http://localhost/Profsense-backend/api/get_faculty.php"
-                );
+            if (
+                data.success &&
+                data.notifications.length > 0
+            ) {
 
-                const data = await res.json();
+                const latest = data.notifications[0];
 
-                if (data.success) {
+if (
+    localStorage.getItem("lastNotification")
+    !==
+    String(latest.id)
+) {
 
-                    setFaculty(data.faculty);
+    alert(latest.message);
 
-                }
+    localStorage.setItem(
+        "lastNotification",
+        String(latest.id)
+    );
 
-            } catch (error) {
-
-                console.error(error);
+}
 
             }
 
-        };
+        })
+        .catch(console.error);
 
-        fetchFaculty();
+}, []);
 
-    }, []);
+   useEffect(() => {
+
+    const fetchFaculty = async () => {
+
+        try {
+
+            const res = await fetch(
+                "http://localhost/Profsense-backend/api/get_faculty.php"
+            );
+
+            const data = await res.json();
+
+            if (data.success) {
+                console.log(data.faculty);
+                setFaculty(data.faculty);
+            }
+
+        } catch (error) {
+            console.error(error);
+        }
+
+    };
+
+    fetchFaculty();
+
+    const interval = setInterval(fetchFaculty, 30000);
+
+    return () => clearInterval(interval);
+
+}, []);
 
 
     /* =====================================================
@@ -145,13 +191,20 @@ const Dashboard = () => {
             user.status === statusFilter;
 
 
-        const matchesDepartment =
+       const matchesDepartment =
 
-            departmentFilter === "All"
-            ||
-            user.department === departmentFilter;
+    departmentFilter === "All"
+    ||
+    user.department === departmentFilter
+    ||
+    user.department === "IT & DS";
 
-
+        console.log(
+    user.name,
+    matchesSearch,
+    matchesStatus,
+    matchesDepartment
+);
         return (
             matchesSearch
             &&
@@ -161,6 +214,44 @@ const Dashboard = () => {
         );
 
     });
+    const currentUser =
+    JSON.parse(localStorage.getItem("user"))
+    ||
+    JSON.parse(sessionStorage.getItem("user"));
+    console.log(currentUser);
+const isAdmin =
+    currentUser?.role === "admin"
+    ||
+    currentUser?.emp_id?.toLowerCase() === "admin";
+    const availableCount =
+    faculty.filter(
+        f => f.status === "Available"
+    ).length;
+
+const inClassCount =
+    faculty.filter(
+        f => f.status === "In Class"
+    ).length;
+
+const meetingCount =
+    faculty.filter(
+        f => f.status === "In Meeting"
+    ).length;
+
+const leaveCount =
+    faculty.filter(
+        f => f.status === "On Leave"
+    ).length;
+
+
+filteredFaculty.sort((a, b) => {
+
+    if (Number(a.id) === Number(currentUser?.id)) return -1;
+    if (Number(b.id) === Number(currentUser?.id)) return 1;
+
+    return 0;
+
+});
 
 
     return (
@@ -227,59 +318,131 @@ const Dashboard = () => {
                     {/* CENTER */}
 
                     <div
-                        className="
-                            hidden
-                            md:flex
-                            items-center
-                            gap-8
-                            text-white
-                            font-medium
-                        "
-                    >
+    className="
+        hidden
+        md:flex
+        items-center
+        gap-8
+        text-white
+        font-medium
+    "
+>
 
-                        <button
-                            onClick={() =>
-                                navigate("/dashboard")
-                            }
-                            className="hover:text-orange-200"
-                        >
-                            Dashboard
-                        </button>
+{isAdmin ? (
+    <>
+        <button
+            onClick={() => navigate("/dashboard")}
+            className="hover:text-orange-200"
+        >
+            Dashboard
+        </button>
 
-                        <button
-                            onClick={() =>
-                                navigate("/upload-timetable")
-                            }
-                            className="hover:text-orange-200"
-                        >
-                            Timetable
-                        </button>
+        
 
-                        <button
-                            className="hover:text-orange-200"
-                        >
-                            Update Status
-                        </button>
+        <button
+            onClick={() => navigate("/update-status")}
+            className="hover:text-orange-200"
+        >
+            Update Status
+        </button>
 
-                        <button
-                            className="hover:text-orange-200"
-                        >
-                            Reset Status
-                        </button>
+        <button
+            onClick={() => navigate("/admin")}
+            className="hover:text-orange-200"
+        >
+            Admin Panel
+        </button>
 
-                        <button
-                            className="hover:text-orange-200"
-                        >
-                            Profile
-                        </button>
+        <button
+            onClick={() => navigate("/profile")}
+            className="hover:text-orange-200"
+        >
+            Profile
+        </button>
+    </>
+) : (
+    <>
+        <button
+            onClick={() => navigate("/dashboard")}
+            className="hover:text-orange-200"
+        >
+            Dashboard
+        </button>
 
-                    </div>
+        {currentUser?.role !== "student" && (
+    <>
+        <button
+            onClick={() => navigate("/timetable")}
+            className="hover:text-orange-200"
+        >
+            Timetable
+        </button>
+
+        <button
+            onClick={() => navigate("/update-status")}
+            className="hover:text-orange-200"
+        >
+            Update Status
+        </button>
+    </>
+)}
+
+      {currentUser?.role === "faculty" && (
+    <>
+        <button
+            onClick={() => navigate("/faculty-appointments")}
+            className="hover:text-orange-200"
+        >
+            Appointments For Me
+        </button>
+
+        {currentUser?.designation !== "Pro Vice Chancellor" && (
+            <button
+                onClick={() => navigate("/appointments-booked")}
+                className="hover:text-orange-200"
+            >
+                Appointments I Booked
+            </button>
+        )}
+    </>
+)}
+
+        {currentUser?.role === "student" && (
+            <button
+                onClick={() => navigate("/my-appointments")}
+                className="hover:text-orange-200"
+            >
+                My Appointments
+            </button>
+        )}
+
+        <button
+            onClick={() => navigate("/notifications")}
+            className="hover:text-orange-200"
+        >
+            Notifications
+        </button>
+
+        <button
+            onClick={() => navigate("/profile")}
+            className="hover:text-orange-200"
+        >
+            Profile
+        </button>
+    </>
+)}
+
+</div>
 
 
                     {/* RIGHT */}
 
                     <button
-                        onClick={() => navigate("/")}
+                        onClick={() => {
+    localStorage.removeItem("user");
+    sessionStorage.removeItem("user");
+    navigate("/");
+}}
                         className="
                             bg-white
                             text-[#FD752C]
@@ -343,15 +506,21 @@ const Dashboard = () => {
                             <div>
 
                                 <h1
-                                    className="
-                                        text-3xl
-                                        md:text-4xl
-                                        font-bold
-                                        text-gray-800
-                                    "
-                                >
-                                    Faculty Dashboard
-                                </h1>
+    className="
+        text-3xl
+        md:text-4xl
+        font-bold
+        text-gray-800
+    "
+>
+{
+    isAdmin
+        ? "Admin Dashboard"
+        : currentUser?.role === "student"
+            ? "Student Dashboard"
+            : "Faculty Dashboard"
+}
+</h1>
 
                                 <p
                                     className="
@@ -361,37 +530,45 @@ const Dashboard = () => {
                                 >
                                     Live faculty availability and status updates
                                 </p>
+                                <p className="text-green-600 font-medium mt-2">
+    🟢 Live Updates • Refreshes every 30 seconds
+</p>
 
                             </div>
 
 
-                            <div
-                                className="
-                                    bg-[#fff4ea]
-                                    border
-                                    border-orange-100
-                                    rounded-2xl
-                                    px-6
-                                    py-4
-                                    min-w-[180px]
-                                "
-                            >
+                         <div></div>
+<div
+    className="
+        flex
+        flex-wrap
+        items-center
+        gap-6
+        text-sm
+        font-medium
+        text-gray-600
+    "
+>
+    <span>
+        👥 {filteredFaculty.length} Faculty
+    </span>
 
-                                <p className="text-sm text-gray-500">
-                                    Total Faculty
-                                </p>
+    <span className="text-green-600">
+        ● {availableCount} Available
+    </span>
 
-                                <h2
-                                    className="
-                                        text-3xl
-                                        font-bold
-                                        text-[#a85b2b]
-                                    "
-                                >
-                                    {filteredFaculty.length}
-                                </h2>
+    <span className="text-purple-600">
+        ● {inClassCount} In Class
+    </span>
 
-                            </div>
+    <span className="text-yellow-600">
+        ● {meetingCount} In Meeting
+    </span>
+
+    <span className="text-gray-600">
+        ● {leaveCount} On Leave
+    </span>
+</div>
 
                         </div>
 
@@ -513,22 +690,24 @@ const Dashboard = () => {
                                 );
 
                             return (
-
-                                <div
-                                    key={user.emp_id}
-                                    className="
-                                        bg-white
-                                        rounded-3xl
-                                        border
-                                        border-orange-100
-                                        shadow-sm
-                                        p-6
-                                        hover:shadow-lg
-                                        hover:-translate-y-1
-                                        transition-all
-                                        duration-300
-                                    "
-                                >
+<div
+    key={user.emp_id}
+    className="
+        bg-white
+        rounded-3xl
+        border
+        border-orange-100
+        shadow-sm
+        p-6
+        hover:shadow-lg
+        hover:-translate-y-1
+        transition-all
+        duration-300
+        flex
+        flex-col
+        h-full
+    "
+>
 
                                     <div
                                         className="
@@ -559,15 +738,77 @@ const Dashboard = () => {
                                                 {user.designation}
                                             </p>
 
-                                            <p
-                                                className="
-                                                    text-sm
-                                                    text-orange-600
-                                                    mt-1
-                                                "
-                                            >
-                                                {user.department}
-                                            </p>
+                                            {![
+                                                "Pro Vice Chancellor",
+                                                "Deputy Vice Chancellor",
+                                                "Dean (IQAC)",
+                                                "Dean School of Engineering",
+                                            ].includes(user.designation) && (
+                                                <p
+                                                    className="
+                                                        text-sm
+                                                        text-orange-600
+                                                        mt-1
+                                                    "
+                                                >
+                                                    {user.department}
+                                                </p>
+                                            )}
+
+                                            <div className="mt-3">
+
+    <p className="text-sm font-semibold text-green-600">
+        Available Timings
+    </p>
+
+<div className="flex flex-wrap gap-2 mt-2 ">
+
+    {user.available_ranges?.length > 0 ? (
+
+        user.available_ranges.map((range, index) => (
+
+           <span
+    key={index}
+    className="
+        px-2
+        py-0.5
+        bg-green-100
+        text-green-700
+        rounded-full
+        text-xs
+    "
+>
+{
+    range.split(" - ").map((time) =>
+        new Date(`2000-01-01T${time}:00`)
+            .toLocaleTimeString([], {
+                hour: "numeric",
+                minute: "2-digit",
+                hour12: true
+            })
+    ).join(" - ")
+}
+</span>
+
+        ))
+
+    ) : (
+
+        <span
+            className="
+                text-gray-500
+                italic
+                text-sm
+            "
+        >
+            No upcoming availability
+        </span>
+
+    )}
+
+</div>
+
+</div>
 
                                         </div>
 
@@ -615,42 +856,165 @@ const Dashboard = () => {
                                     <div className="mt-4">
 
                                         <p className="text-gray-600">
-                                            {user.email}
-                                        </p>
+    Employee ID: {user.emp_id}
+</p>
 
                                     </div>
 
 
-                                    <div className="mt-5">
+                                   <div className="mt-auto pt-5">
 
-                                        <p
-                                            className="
-                                                text-green-600
-                                                font-semibold
-                                                text-lg
-                                            "
-                                        >
+    <div className="mt-4">
 
-                                            Available:
-                                            {" "}
+    
 
-                                            {
-                                                user.availableFrom
-                                                ||
-                                                "--"
-                                            }
+</div>
 
-                                            {" "}to{" "}
+    
+{!isAdmin && (() => {
 
-                                            {
-                                                user.availableTo
-                                                ||
-                                                "--"
-                                            }
+   
 
-                                        </p>
+ let canBook = false;
+console.log(
+    "CURRENT:",
+    currentUser?.designation,
+    "TARGET:",
+    user.designation
+);
+// STUDENT
 
-                                    </div>
+if (currentUser?.role === "student") {
+
+    canBook =
+        Number(user.id) !== Number(currentUser?.id);
+
+}
+// FACULTY
+else {
+
+    const current = currentUser?.designation;
+    const target = user.designation;
+
+    // PRO VC
+    if (
+        current === "Pro Vice Chancellor"
+    ) {
+
+        canBook = false;
+
+    }
+
+    // DEPUTY VC
+    else if (
+        current === "Deputy Vice Chancellor"
+    ) {
+
+        canBook =
+            target === "Pro Vice Chancellor";
+
+    }
+
+    // DEANS
+  else if (
+    current === "Dean (IQAC)" ||
+    current === "Dean School of Engineering" ||
+    current === "Dean"
+)
+ {
+
+        canBook =
+            [
+                "Deputy Vice Chancellor",
+                "Pro Vice Chancellor"
+            ].includes(target);
+
+    }
+else if (
+    current === "HOD" ||
+    current === "HOD CSE"
+)
+     {
+
+        canBook =
+            [
+                "Dean (IQAC)",
+                "Dean School of Engineering",
+                "Deputy Vice Chancellor",
+                "Pro Vice Chancellor"
+            ].includes(target);
+
+    }
+
+    // DEPUTY HOD
+    else if (
+        current === "Deputy HOD"
+    ) {
+
+        canBook =
+            [
+                "HOD",
+                "HOD CSE",
+                "Dean (IQAC)",
+                "Dean School of Engineering",
+                "Deputy Vice Chancellor",
+                "Pro Vice Chancellor"
+            ].includes(target);
+
+    }
+
+    // FACULTY
+    else {
+
+        canBook =
+            [
+                "Deputy HOD",
+                "HOD",
+                "HOD CSE",
+                "Dean (IQAC)",
+                "Dean School of Engineering",
+                "Deputy Vice Chancellor",
+                "Pro Vice Chancellor"
+            ].includes(target);
+
+    }
+
+}
+    
+
+    return (
+    canBook &&
+    Number(user.id) !== Number(currentUser?.id) &&
+    user.status !== "On Leave"
+);
+
+})() && (
+
+    <button
+        onClick={() =>
+            navigate(
+                `/book-appointment?faculty=${user.id}`
+            )
+        }
+        className="
+            mt-4
+            w-full
+            bg-[#FD752C]
+            text-white
+            py-3
+            rounded-xl
+            font-semibold
+            hover:bg-orange-600
+            transition
+        "
+    >
+        Book Appointment
+    </button>
+
+)}
+
+
+</div>
 
                                 </div>
 

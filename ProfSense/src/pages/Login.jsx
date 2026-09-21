@@ -30,30 +30,28 @@ const Login = ({ setIsAuthenticated }) => {
 
             const text = await res.text();
             const data = JSON.parse(text);
-
+            console.log("RAW RESPONSE:", text);
+console.log("LOGIN DATA:", data);
+console.log("USER:", data.user);
             if (data.success) {
                 alert("Login successful!");
 
                 setIsAuthenticated &&
                     setIsAuthenticated(true);
 
-                if (empId.toLowerCase() === "admin") {
-                    sessionStorage.setItem(
+                localStorage.removeItem("user");
+                sessionStorage.removeItem("user");
+
+                if (rememberMe) {
+                    localStorage.setItem(
                         "user",
                         JSON.stringify(data.user)
                     );
                 } else {
-                    if (rememberMe) {
-                        localStorage.setItem(
-                            "user",
-                            JSON.stringify(data.user)
-                        );
-                    } else {
-                        sessionStorage.setItem(
-                            "user",
-                            JSON.stringify(data.user)
-                        );
-                    }
+                    sessionStorage.setItem(
+                        "user",
+                        JSON.stringify(data.user)
+                    );
                 }
 
                 navigate("/dashboard");

@@ -2,8 +2,28 @@ import { useState, useEffect } from "react";
 import { getStoredUser } from "../helpers/storage";
 
 const UpdateStatus = () => {
+const today = new Date()
+    .toISOString()
+    .split("T")[0];
 
+const maxDate = new Date(
+    Date.now() + 7 * 24 * 60 * 60 * 1000
+)
+    .toISOString()
+    .split("T")[0];
     const user = getStoredUser();
+    if (
+    !user ||
+    user.role === "student"
+) {
+    return (
+        <div className="min-h-screen flex items-center justify-center">
+            <h1 className="text-2xl font-bold text-red-500">
+                Access Denied
+            </h1>
+        </div>
+    );
+}
 
     const [status, setStatus] = useState("");
 
@@ -46,16 +66,18 @@ const UpdateStatus = () => {
 
     // TIME OPTIONS
     const hourOptions = [
-        { value: "", label: "--", order: 0 },
-        { value: "09:00", label: "09:00", order: 1 },
-        { value: "10:00", label: "10:00", order: 2 },
-        { value: "11:00", label: "11:00", order: 3 },
-        { value: "12:00", label: "12:00", order: 4 },
-        { value: "01:00", label: "01:00", order: 5 },
-        { value: "02:00", label: "02:00", order: 6 },
-        { value: "03:00", label: "03:00", order: 7 },
-        { value: "04:00", label: "04:00", order: 8 },
-    ];
+    { value: "", label: "--", order: 0 },
+
+    { value: "09:00:00", label: "09:00 AM", order: 1 },
+    { value: "10:00:00", label: "10:00 AM", order: 2 },
+    { value: "11:00:00", label: "11:00 AM", order: 3 },
+    { value: "12:00:00", label: "12:00 PM", order: 4 },
+
+    { value: "13:00:00", label: "01:00 PM", order: 5 },
+    { value: "14:00:00", label: "02:00 PM", order: 6 },
+    { value: "15:00:00", label: "03:00 PM", order: 7 },
+    { value: "16:00:00", label: "04:00 PM", order: 8 },
+];
 
     // FROM TIME CHANGE
     const handleFromChange = (e) => {
@@ -125,6 +147,15 @@ const UpdateStatus = () => {
             return;
 
         }
+        if (fromDate > toDate) {
+
+    alert(
+        "To Date must be greater than or equal to From Date"
+    );
+
+    return;
+
+}
 
         // ON LEAVE -> NO TIME REQUIRED
         if (
@@ -416,20 +447,11 @@ const UpdateStatus = () => {
                                             Select Status
                                         </option>
 
-                                        <option value="Available">
-                                            Available
-                                        </option>
-
                                         <option value="Busy">
-                                            Busy
+                                           Busy
                                         </option>
-
-                                        <option value="In Meeting">
-                                            In Meeting
-                                        </option>
-
-                                        <option value="In Class">
-                                            In Class
+ <option value="In Meeting">
+                                           In Meeting
                                         </option>
 
                                         <option value="On Invigilation Duty">
@@ -463,13 +485,33 @@ const UpdateStatus = () => {
                                         </label>
 
                                         <input
-                                            type="date"
-                                            value={fromDate}
-                                            onChange={(e) =>
-                                                setFromDate(
-                                                    e.target.value
-                                                )
-                                            }
+    type="date"
+    min={today}
+    max={maxDate}
+    value={fromDate}
+    onChange={(e) => {
+
+        const selectedDate =
+            new Date(e.target.value);
+
+        if (selectedDate.getDay() === 0) {
+
+            alert(
+                "Sundays are not allowed"
+            );
+
+            setFromDate("");
+
+            return;
+        }
+
+        setFromDate(
+            e.target.value
+        );
+        setToDate(""); // Reset toDate when fromDate changes
+
+    }}
+
                                             className="
                                                 w-full
                                                 bg-[#fffaf5]
@@ -502,13 +544,32 @@ const UpdateStatus = () => {
                                         </label>
 
                                         <input
-                                            type="date"
-                                            value={toDate}
-                                            onChange={(e) =>
-                                                setToDate(
-                                                    e.target.value
-                                                )
-                                            }
+    type="date"
+    min={fromDate || today}
+    max={maxDate}
+    value={toDate}
+    onChange={(e) => {
+
+        const selectedDate =
+            new Date(e.target.value);
+
+        if (selectedDate.getDay() === 0) {
+
+            alert(
+                "Sundays are not allowed"
+            );
+
+            setToDate("");
+
+            return;
+        }
+
+        setToDate(
+            e.target.value
+        );
+
+    }}
+
                                             className="
                                                 w-full
                                                 bg-[#fffaf5]
@@ -544,7 +605,7 @@ const UpdateStatus = () => {
                                                     mb-2
                                                 "
                                             >
-                                                Available From
+                                                Unavailable From
                                             </label>
 
                                             <select
@@ -602,7 +663,7 @@ const UpdateStatus = () => {
                                                     mb-2
                                                 "
                                             >
-                                                Available To
+                                                Unvailable To
                                             </label>
 
                                             <select

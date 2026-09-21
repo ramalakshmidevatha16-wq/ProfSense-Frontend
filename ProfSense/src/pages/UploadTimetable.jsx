@@ -1,6 +1,27 @@
+import { getStoredUser } from "../helpers/storage";
 import React, { useRef, useState } from "react";
 
 const UploadTimetable = () => {
+    const user = getStoredUser();
+
+console.log("DIRECT SESSION:",
+    JSON.parse(sessionStorage.getItem("user"))
+);
+
+console.log("USER FROM HELPER:", user);
+
+if (
+    !user ||
+    user.role !== "admin"
+) {
+    return (
+        <div className="min-h-screen flex items-center justify-center">
+            <h1 className="text-2xl font-bold text-red-500">
+                Access Denied
+            </h1>
+        </div>
+    );
+}
 
     const [file, setFile] = useState(null);
     const [loading, setLoading] = useState(false);
